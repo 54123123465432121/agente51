@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Agência Brasileira de Segurança Digital</title>
+<style>
+    body {
+        margin: 0;
+        background: black;
+        color: #00ff00;
+        font-family: "Courier New", monospace;
+        overflow: hidden;
+    }
+
+    /* TELA INICIAL */
+    #telaInicial {
+        position: absolute;
+        inset: 0;
+        background: #020202;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+    }
+
+    #telaInicial h1 {
+        color: #00ff00;
+        font-size: 28px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px #00ff00;
+    }
+
+    #botaoAcessar {
+        padding: 15px 25px;
+        font-size: 20px;
+        color: black;
+        background: #00ff00;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    /* MATRIX EFFECT */
+    canvas {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+    }
+
+    /* TERMINAL */
+    #terminalContainer {
+        display: none;
+        padding: 20px;
+    }
+
+    #terminal {
+        height: 60vh;
+        border: 1px solid #00ff00;
+        padding: 10px;
+        overflow-y: auto;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        background: #111;
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        margin-top: 10px;
+        font-size: 16px;
+    }
+
+    .tremer {
+        animation: tremida 0.2s linear;
+    }
+
+    @keyframes tremida {
+        0% { transform: translate(0px, 0px); }
+        25% { transform: translate(3px, -3px); }
+        50% { transform: translate(-3px, 3px); }
+        75% { transform: translate(3px, 3px); }
+        100% { transform: translate(0px, 0px); }
+    }
+</style>
+</head>
+<body>
+
+<!-- MATRIX BACKGROUND -->
+<canvas id="matrixCanvas"></canvas>
+
+<!-- TELA INICIAL -->
+<div id="telaInicial">
+    <h1>AGÊNCIA BRASILEIRA DE SEGURANÇA DIGITAL</h1>
+    <p>Acesso restrito. Apenas agentes autorizados.</p>
+    <button id="botaoAcessar">ACESSAR</button>
+</div>
+
+<!-- TERMINAL -->
+<div id="terminalContainer">
+    <h2>Sistema Ultra Secreto – Nível ALFA</h2>
+    <div id="terminal"><p>> Digite o código de acesso…</p></div>
+    <input id="entrada" placeholder="Digite aqui…">
+</div>
+
+<!-- AUDIO -->
+<audio id="bip" src="https://www.myinstants.com/media/sounds/beep.mp3"></audio>
+
+<script>
+/* MATRIX EFFECT */
+const canvas = document.getElementById("matrixCanvas");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*".split("");
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+for (let i = 0; i < columns; i++) drops[i] = 1;
+
+function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#00ff00";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        let text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.95) drops[i] = 0;
+        drops[i]++;
+    }
+}
+setInterval(drawMatrix, 40);
+
+/* TRANSIÇÃO PARA O TERMINAL */
+document.getElementById("botaoAcessar").onclick = () => {
+    document.getElementById("telaInicial").style.display = "none";
+    document.getElementById("terminalContainer").style.display = "block";
+};
+
+/* TERMINAL */
+const terminal = document.getElementById("terminal");
+const entrada = document.getElementById("entrada");
+const bip = document.getElementById("bip");
+
+function escrever(texto, delay = 0) {
+    setTimeout(() => {
+        terminal.innerHTML += `<p>> ${texto}</p>`;
+        terminal.scrollTop = terminal.scrollHeight;
+        bip.play();
+    }, delay);
+}
+
+entrada.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        const valor = entrada.value.trim();
+        entrada.value = "";
+
+        escrever(`Código recebido: ${valor}`);
+
+        if (valor.length < 3) {
+            document.body.classList.add("tremer");
+            setTimeout(() => document.body.classList.remove("tremer"), 200);
+            escrever("ATENÇÃO: código insuficiente.", 500);
+            return;
+        }
+
+        escrever("Validando credenciais...", 600);
+        escrever("Analisando fibras ópticas...", 1200);
+        escrever("Recalibrando partículas de sódio...", 1800);
+        escrever("Sincronizando protocolo quântico...", 2400);
+        escrever("Acesso concedido. Bem-vindo, agente.", 3200);
+
+        setTimeout(() => {
+            escrever("Poderes liberados:");
+            escrever("• Controle de câmeras");
+            escrever("• Monitoramento de tráfego");
+            escrever("• Canal criptografado");
+            escrever("• Arquivos confidenciais");
+        }, 4000);
+
+        setTimeout(() => {
+            terminal.innerHTML += `<p style="color:red;">>> ALERTA: invasão detectada... ativando medida defensiva...</p>`;
+        }, 6500);
+
+        setTimeout(() => {
+            document.body.innerHTML = "<h1 style='color:#00ff00; text-align:center; margin-top:40vh;'>BRINCADEIRA, SEU OTÁRIO 😂</h1>";
+        }, 9000);
+    }
+});
+</script>
+
+</body>
+</html>
